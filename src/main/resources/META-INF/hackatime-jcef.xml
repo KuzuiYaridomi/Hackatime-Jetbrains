@@ -1,0 +1,3 @@
+<!-- Loaded only when the bundled JCEF plugin (com.intellij.modules.jcef, IDE 2026.2+) is present. Declaring that
+     optional dependency in plugin.xml is what lets our class loader see org.cef.* there. Nothing to register. -->
+<idea-plugin/>

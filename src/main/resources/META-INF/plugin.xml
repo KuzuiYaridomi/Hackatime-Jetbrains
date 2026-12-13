@@ -1,0 +1,112 @@
+<idea-plugin url="https://hackatime.hackclub.com" require-restart="true">
+    <!-- Never change the id after release: JetBrains Marketplace ties installs/updates to it. -->
+    <id>com.hackclub.hackatime</id>
+    <name>Hackatime</name>
+    <!-- <version>, <idea-version> (since/until build) and <change-notes> are filled in by Gradle
+         from gradle.properties / build.gradle.kts / CHANGELOG.md. Don't set them here. -->
+    <vendor email="hackatime@hackclub.com" url="https://hackatime.hackclub.com">Hackatime</vendor>
+
+    <description><![CDATA[
+      <a href="https://hackatime.hackclub.com">Hackatime</a> is Hack Club's open source coding time tracker. This plugin
+      automatically tracks the time you spend coding in JetBrains IDEs and sends it to your Hackatime dashboard.<br />
+      <br />
+      <b>Installation</b><br />
+      1. Open Settings → Plugins → Marketplace.<br />
+      2. Search for "Hackatime", click Install, then restart the IDE.<br />
+      <br />
+      <b>Setup</b><br />
+      1. Open any project.<br />
+      2. A dialog asks you to connect to Hackatime. Click "Yes, proceed!".<br />
+      3. Your browser opens. Log in to Hackatime and authorize the plugin.<br />
+      4. Done! Your API key is configured automatically. Just code as usual.<br />
+      <br />
+      Use the clock button at the top right (or Tools → Hackatime) to log in, switch accounts or change settings.
+      The status bar shows your project's and today's coding time. See your stats at
+      <a href="https://hackatime.hackclub.com">hackatime.hackclub.com</a>.<br />
+      <br />
+      From Hack Club, built by Kuzui Yaridomi.<br />
+      Based on the open source <a href="https://github.com/wakatime/jetbrains-wakatime">WakaTime plugin</a> (BSD-3-Clause).
+    ]]></description>
+
+    <!-- please see https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
+    <depends>com.intellij.modules.lang</depends>
+    <depends>com.intellij.modules.platform</depends>
+    <!-- 2026.2+: JCEF (the IDE's built-in browser, used by the embedded login window) is a separate bundled plugin.
+         Without this our class loader can't see org.cef.* there (NoClassDefFoundError). Optional: the id doesn't
+         exist before 2026.2, where JCEF is part of the platform. -->
+    <depends optional="true" config-file="hackatime-jcef.xml">com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <notificationGroup id="Hackatime" displayType="BALLOON"/>
+        <!-- Stays until dismissed: hidden names / WakaTime also enabled (HackClubChecks). -->
+        <notificationGroup id="Hackatime Alerts" displayType="STICKY_BALLOON"/>
+        <!-- Hackatime (tracking) and HackatimeUiStateService are @Service classes: no XML registration needed. -->
+        <statusBarWidgetFactory implementation="com.hackatime.intellij.plugin.CustomStatusBar"
+                                id="Hackatime"
+                                order="first" />
+        <postStartupActivity implementation="com.hackatime.intellij.plugin.HackatimeStartupActivity" />
+    </extensions>
+
+    <!-- Declarative listener registration works on every supported IDE (2023.1 lacks FileDocumentManagerListener.TOPIC). -->
+    <applicationListeners>
+        <listener class="com.hackatime.intellij.plugin.CustomSaveListener"
+                  topic="com.intellij.openapi.fileEditor.FileDocumentManagerListener"/>
+        <!-- Keystrokes and actions: human typing vs accepted AI completions vs AI plugin actions. -->
+        <listener class="com.hackatime.intellij.plugin.CustomActionListener"
+                  topic="com.intellij.openapi.actionSystem.ex.AnActionListener"/>
+        <listener class="com.hackatime.intellij.plugin.CustomActivityListener"
+                  topic="com.intellij.openapi.application.ApplicationActivationListener"/>
+    </applicationListeners>
+
+    <!-- One instance per project, removed by the platform when the project closes. -->
+    <projectListeners>
+        <listener class="com.hackatime.intellij.plugin.CustomExecutionListener"
+                  topic="com.intellij.execution.ExecutionListener"/>
+        <listener class="com.hackatime.intellij.plugin.CustomBuildListener"
+                  topic="com.intellij.task.ProjectTaskListener"/>
+        <listener class="com.hackatime.intellij.plugin.CustomEditorTabListener"
+                  topic="com.intellij.openapi.fileEditor.FileEditorManagerListener"/>
+        <listener class="com.hackatime.intellij.plugin.CustomActivityListener"
+                  topic="com.intellij.openapi.wm.ex.ToolWindowManagerListener"/>
+    </projectListeners>
+
+    <actions>
+        <!-- The Hackatime menu: Tools → Hackatime, and the popup of the toolbar button / status bar widget. -->
+        <group id="Hackatime.Menu" text="Hackatime" popup="true" icon="/icons/statusBarIcon.svg">
+            <action id="Hackatime.Login" class="com.hackatime.intellij.plugin.actions.HackatimeLoginAction"
+                    text="Log In / Switch Account…"
+                    description="Show the Hackatime login page and connect this IDE to an account"/>
+            <action id="Hackatime.Dashboard" class="com.hackatime.intellij.plugin.actions.HackatimeDashboardAction"
+                    text="Open Hackatime Dashboard"
+                    description="Open hackatime.hackclub.com in your browser"/>
+            <separator/>
+            <action id="Hackatime.OpenConfig" class="com.hackatime.intellij.plugin.actions.HackatimeOpenFileAction$Config"
+                    text="Open Config File"
+                    description="Open ~/.wakatime.cfg in the editor"/>
+            <action id="Hackatime.OpenLog" class="com.hackatime.intellij.plugin.actions.HackatimeOpenFileAction$Log"
+                    text="Open Log File"
+                    description="Open wakatime-cli's log, handy when your time doesn't show up"/>
+            <action id="Hackatime.GitRepoAlerts" class="com.hackatime.intellij.plugin.actions.HackatimeGitAlertsToggleAction"
+                    text="Warn About Projects Without Git"
+                    description="Show a hint when a project has no Git repository, so its time lands under the right name"/>
+            <action id="Hackatime.AiTranscriptSync" class="com.hackatime.intellij.plugin.actions.HackatimeAiSyncToggleAction"
+                    text="Sync AI Agent Transcripts (Claude Code, Codex…)"
+                    description="Let hackatime-cli read AI agent sessions (Claude Code, Codex…) and send them as AI coding time. Off by default"/>
+            <separator/>
+            <action id="com.hackatime.intellij.plugin.Settings" class="com.hackatime.intellij.plugin.PluginMenu"
+                    text="Hackatime Settings…"
+                    description="API key, proxy, status bar and debug settings"/>
+            <add-to-group group-id="ToolsMenu" anchor="first"/>
+        </group>
+
+        <!-- Clock shortcut at the top: new UI main toolbar (right side) and the classic UI toolbar. -->
+        <action id="Hackatime.Toolbar" class="com.hackatime.intellij.plugin.actions.HackatimeToolbarAction"
+                text="Hackatime"
+                description="Hackatime: today's coding time, login and settings"
+                icon="/icons/statusBarIcon.svg">
+            <add-to-group group-id="MainToolbarRight" anchor="first"/>
+            <add-to-group group-id="MainToolBar" anchor="last"/>
+        </action>
+    </actions>
+
+</idea-plugin>

@@ -1,0 +1,73 @@
+# ============================================================
+# Hackatime for JetBrains: only the plugin's code is shared.
+# ============================================================
+
+# --- Build output ---
+build/
+out/
+bin/
+.gradle/
+.kotlin/
+.intellijPlatform/
+*.class
+
+# --- Packages / archives ---
+*.jar
+*.war
+*.ear
+*.zip
+*.rar
+*.7z
+*.tar.gz
+# ...but the Gradle wrapper jar must be committed, or ./gradlew breaks on fresh clones
+!gradle/wrapper/gradle-wrapper.jar
+
+# --- IDE / editor files ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.metadata
+.settings/
+.project
+.classpath
+*.swp
+*~
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs / temp ---
+*.log
+*.tmp
+*.bak
+
+# --- Internal docs, AI-agent notes and tester material (kept locally, not shared) ---
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+docs/
+TESTERS.md
+feedback/
+
+# --- Test / dev scripts ---
+typing_sim.py
+autotyper.py
+__pycache__/
+*.pyc
+
+# --- Dev screenshots and leftovers ---
+image.png
+useragent.png
+install.gif
+
+# --- Secrets: chat exports contain a real API key. NEVER commit. ---
+Gemini hackatime-jetbrains chat.md
+*chat*.md
+.env
+.env.*
+.wakatime.cfg
