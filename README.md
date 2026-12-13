@@ -81,6 +81,5 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits & license
 
-This plugin is a fork of [wakatime/jetbrains-wakatime](https://github.com/wakatime/jetbrains-wakatime), written by
-Alan Hamlett and contributors, and is distributed under the same [BSD 3-Clause license](LICENSE). It is not affiliated
-with or endorsed by WakaTime.
+This plugin is a fork of [wakatime/jetbrains-wakatime](https://github.com/wakatime/jetbrains-wakatime).
+distributed under the [BSD 3-Clause license](LICENSE).
