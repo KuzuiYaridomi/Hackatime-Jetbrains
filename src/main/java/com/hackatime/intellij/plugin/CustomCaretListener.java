@@ -23,6 +23,7 @@ public class CustomCaretListener implements CaretListener {
         try {
             if (!Hackatime.isAppActive()) return;
             Editor editor = event.getEditor();
+            if (Hackatime.isConsoleEditor(editor)) return;
             Document document = editor.getDocument();
             VirtualFile file = Hackatime.getEditorFile(editor);
             if (file == null) return;

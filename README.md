@@ -4,7 +4,7 @@ Track your coding time in IntelliJ IDEA, PyCharm, WebStorm, CLion, GoLand, Rider
 JetBrains IDE, and see it on your [Hackatime](https://hackatime.hackclub.com) dashboard. Built for
 [Hack Club](https://hackclub.com).
 
-**Version:** 1.0.1 · **Supported IDEs:** 2023.1 and newer
+**Version:** 1.0.2 · **Supported IDEs:** 2023.1 and newer
 
 ## Features
 
@@ -81,5 +81,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits & license
 
-This plugin is a fork of [wakatime/jetbrains-wakatime](https://github.com/wakatime/jetbrains-wakatime).
-distributed under the [BSD 3-Clause license](LICENSE).
+This plugin is a fork of [wakatime/jetbrains-wakatime](https://github.com/wakatime/jetbrains-wakatime), distributed under the [BSD 3-Clause license](LICENSE).

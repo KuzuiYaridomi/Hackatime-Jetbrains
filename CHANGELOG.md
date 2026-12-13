@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.2]
+
+### Fixed
+- Fixed an "Error in plugin Hackatime" popup when opening the terminal (e.g. after "Merge All Project Windows"). Terminal output no longer counts as coding.
+
 ## [1.0.1]
 
 ### New

@@ -25,6 +25,7 @@ public class CustomVisibleAreaListener implements VisibleAreaListener {
             if (!didChange(visibleAreaEvent)) return;
             if (!Hackatime.isAppActive()) return;
             Editor editor = visibleAreaEvent.getEditor();
+            if (Hackatime.isConsoleEditor(editor)) return;
             Document document = editor.getDocument();
             VirtualFile file = Hackatime.getEditorFile(editor);
             if (file == null) return;

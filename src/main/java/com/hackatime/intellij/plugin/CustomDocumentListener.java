@@ -30,6 +30,9 @@ public class CustomDocumentListener implements BulkAwareDocumentListener.Simple 
             Document document = documentEvent.getDocument();
             VirtualFile file = Hackatime.getFile(document);
             if (file == null) return;
+            // Terminal output, consoles and in-memory files aren't coding. The new terminal also changes its document
+            // from Dispatchers.UI, where touching the read lock is an error (KI-71), so bail out before anything else.
+            if (Hackatime.isNonSourceDocument(document, file)) return;
             AiActivitySync.onActivity();
 
             // Reloaded from disk (git pull, an agent CLI writing the file…): nobody typed this here (D41).

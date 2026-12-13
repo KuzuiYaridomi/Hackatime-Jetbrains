@@ -21,6 +21,7 @@ public class CustomEditorMouseListener implements EditorMouseListener {
         // Hackatime.log.debug("mousePressed event");
         try {
             if (!Hackatime.isAppActive()) return;
+            if (Hackatime.isConsoleEditor(editorMouseEvent.getEditor())) return;
             Document document = editorMouseEvent.getEditor().getDocument();
             VirtualFile file = Hackatime.getEditorFile(editorMouseEvent.getEditor());
             if (file == null) return;

@@ -21,6 +21,7 @@ import com.intellij.notification.NotificationGroupManager;
 import com.intellij.notification.NotificationType;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
+import com.intellij.openapi.application.Application;
 import com.intellij.openapi.application.ApplicationInfo;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ApplicationNamesInfo;
@@ -42,6 +43,7 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.testFramework.LightVirtualFile;
 import com.intellij.util.concurrency.AppExecutorUtil;
 import com.intellij.util.net.HttpConfigurable;
 import org.jetbrains.annotations.NotNull;
@@ -269,14 +271,60 @@ public final class Hackatime implements Disposable {
         return project != null ? project : guessProject(file);
     }
 
-    /** Project that contains {@code file}, for events that don't come with one (e.g. no editor shows the file). */
+    /**
+     * Project that contains {@code file}, for events that don't come with one (e.g. no editor shows the file).
+     * <p>
+     * Never takes the read lock where the platform forbids it (KI-71). Since 2025.3 some code changes documents from
+     * {@code Dispatchers.UI} (the new terminal writes its output that way), and a read action there is reported as
+     * "Error in plugin Hackatime" ({@code LockAccessDisallowed}). So: an editor showing the file answers first (no
+     * lock needed); then the project index directly if we already have read access, or through a read action off the
+     * EDT; on a lock-free EDT we give up and return null (the heartbeat then has no IDE project, like before login).
+     */
     @Nullable
     private static Project guessProject(@NotNull VirtualFile file) {
         try {
+            Document document = FileDocumentManager.getInstance().getCachedDocument(file);
+            Project shown = document != null ? getProject(document) : null;
+            if (shown != null) {
+                return shown;
+            }
+            Application app = ApplicationManager.getApplication();
+            if (app.isReadAccessAllowed()) {
+                return ProjectLocator.getInstance().guessProjectForFile(file);
+            }
+            if (app.isDispatchThread()) {
+                return null;
+            }
             return ReadAction.compute(() -> ProjectLocator.getInstance().guessProjectForFile(file));
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * Documents that aren't source files: the terminal's output, consoles, in-memory files (LightVirtualFile). Their
+     * changes aren't the user's coding, and the new terminal changes its document from {@code Dispatchers.UI}, where
+     * we must not take the read lock at all (KI-71).
+     */
+    public static boolean isNonSourceDocument(@NotNull Document document, @NotNull VirtualFile file) {
+        // Code With Me guest files ("cwm") are tracked on purpose (see appendHeartbeat), whatever their class.
+        if (file instanceof LightVirtualFile && !"cwm".equals(file.getFileSystem().getProtocol())) {
+            return true;
+        }
+        for (Editor editor : EditorFactory.getInstance().getEditors(document)) {
+            if (isConsoleEditor(editor)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Terminal / Run / Debug console editors. Not coding, and the new terminal scrolls and moves its caret from
+     * {@code Dispatchers.UI} (KI-71), so the caret, mouse and scroll listeners ignore them.
+     */
+    public static boolean isConsoleEditor(@NotNull Editor editor) {
+        return editor.getEditorKind() == EditorKind.CONSOLE;
     }
 
     private void setupEventListeners() {
